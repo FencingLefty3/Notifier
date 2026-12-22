@@ -1,4 +1,4 @@
-import Dexie from "./node_modules/dexie/dist/dexie.mjs";
+import Dexie from "https://cdn.jsdelivr.net/npm/dexie@4.4.7/dist/dexie.mjs";
 const db = new Dexie("Notifier");
 
 const legacySchema = {
