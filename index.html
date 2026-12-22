@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <link rel="stylesheet" href="index.css">
+  </head>
+  <body>
+    <nav>
+        <div class="row-section">
+            <img style="height: 2.5rem;" src="assets/brand/notifier.png">  
+            <h1 style="margin-left: -0.4rem;">otifier</h1>
+        </div>
+        <div class="row-section" style="height: fit-content;">
+          <button id="notificationButton" style="color: var(--accent-color3);"><img style="height: 1.2rem;" src="assets/icons/bell.svg"></button>       
+        <div class="column-section">
+            <button id="createListButton" class="addbtn" style="color: var(--accent-color3); width: 100%;">Create </button>       
+            <button id="createListButton" class="syncbtn" style="color: var(--accent-color3); width: 100%;">Sync </button>       
+        </div></div>
+    </nav>
+    <main>
+      <div class="column-section mainContent">
+        <div style="justify-content: space-between; width: 80%;" class="row-section"><h5 style="margin: 0;">Local</h5> <button style="color: var(--accent-color3); "><img style="height: 1.2rem;" src="assets/icons/hard-drive.svg"></button></button></div>
+        <hr style="margin-bottom: 2rem; width: 85%;">
+        <div id="localItems"></div>
+      </div><div class="column-section mainContent"> 
+        <div style="justify-content: space-between; width: 80%;" class="row-section"><h5 style="margin: 0;">Sync</h5> <button id="syncListButton" style="color: var(--accent-color3); "><img style="height: 1.2rem;" src="assets/icons/refresh-ccw.svg"></button></div>
+        <hr style="margin-bottom: 2rem; width: 85%;">
+        <div id="syncItems"></div>
+      </div>
+      
+     
+    </main>
+  </body>
+</html>

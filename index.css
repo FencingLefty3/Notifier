@@ -1,0 +1,105 @@
+* {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif
+}
+:root {
+  --bg-color: #1c1c1e;
+  --text-color: #f2f2f7;
+  --text-color2: #ebebf599;
+  --nav-color: #2c2c2e;
+
+  --accent-color: #8e8e93;
+  --accent-color4: #3a3a3c;
+  --accent-color2: #8e8e9338;
+  --accent-color3: #8e8e93;
+}
+
+body {
+    background: var(--bg-color);
+    color: var(--text-color);
+
+    padding: 0;
+    margin: 0;
+}
+
+nav {
+    background: var(--nav-color);
+    display: flex;
+      flex-direction: row;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    align-items: center;
+    justify-content: space-between;
+    top: 0;
+    left: 0;
+    height: 20%;
+    width: 100%;
+    margin: 0;
+    flex-shrink: 0;
+    overflow: hidden; 
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.28);
+}
+
+main {
+    display: flex;
+    flex-direction: row;
+    margin-top: 0.5rem;
+}
+@media (orientation: portrait) {
+    main {
+        flex-direction: column !important;
+    }
+}
+
+.row-section {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+}
+
+.column-section {
+  flex-direction: column;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.mainContent {
+    width: 50%;
+    height: max-content;
+}
+
+button {
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--text-color);
+  padding: 8px;
+  border-radius: 4px;
+}
+
+#notificationButton {
+  align-self: stretch;
+}
+
+button:hover {
+  background-color: var(--accent-color2);
+}
+.addbtn::before {
+  content: "";
+  background-image: url('assets/icons/square-pen.svg');
+  background-size: cover; /* Forces image to fit the dimensions */
+  background-position: center; /* Centers the image */
+  background-repeat: no-repeat; /* Prevents tiling */
+  padding-right: 1rem;
+  margin-right: 5px;
+}
+.syncbtn::before {
+  content: "";
+  background-image: url('assets/icons/refresh-ccw.svg');
+  background-size: cover; /* Forces image to fit the dimensions */
+  background-position: center; /* Centers the image */
+  background-repeat: no-repeat; /* Prevents tiling */
+  padding-right: 1rem;
+  margin-right: 5px;
+}
