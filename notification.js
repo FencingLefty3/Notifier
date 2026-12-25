@@ -6,11 +6,17 @@ function urlBase64TO8Array(B64String) {
 }
 
 export async function enableNotifications(key) {
-  if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+  if (
+    !("serviceWorker" in navigator) ||
+    !("PushManager" in window) ||
+    !("Notification" in window)
+  ) {
     return null
   }
 
-  const result = await Notification.requestPermission()
+  const result = Notification.permission === "default"
+    ? await Notification.requestPermission()
+    : Notification.permission
   if (result !== "granted") return null
 
   const registration = await navigator.serviceWorker.register('/sw.js')
@@ -33,7 +39,19 @@ export async function schedulePushNotification({
   dueAt,
   publicVapidKey,
 }) {
-  const subscription = await enableNotifications(publicVapidKey)
+  if (
+    !("serviceWorker" in navigator) ||
+    !("PushManager" in window) ||
+    !("Notification" in window) ||
+    Notification.permission !== "granted"
+  ) {
+    return
+  }
+
+  const registration = await navigator.serviceWorker.getRegistration()
+  if (!registration) return
+
+  const subscription = await registration.pushManager.getSubscription()
   if (!subscription) return
 
   const response = await fetch('/api/schedule-notification', {

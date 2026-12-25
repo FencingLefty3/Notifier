@@ -34,12 +34,20 @@ let editingSyncId = null;
 let currentSearch = null;
 
 const button = document.getElementById("notificationButton");
-button.addEventListener("click", () => {
-  Notification.requestPermission().then((result) => {
-    if (result === "granted") {
-      sendNotification("Test Notification", "Sent");
-    }
-  });
+button.addEventListener("click", async () => {
+  try {
+    const subscription = await enableNotifications(Public_Key)
+    if (!subscription) return
+
+    const registration = await navigator.serviceWorker.ready
+    await registration.showNotification("Notifier", {
+      body: "Notifications are enabled.",
+      icon: "/assets/brand/notifier.png",
+    })
+    await renderLocals()
+  } catch (error) {
+    console.error("Failed to enable notifications", error)
+  }
 });
 
 //local
@@ -97,6 +105,8 @@ async function renderLocals(searchQuery = currentSearch) {
                 content: local.title,
                 dueAt,
                 publicVapidKey: Public_Key,
+            }).catch((error) => {
+                console.error("Failed to schedule notification for", local.id, error)
             })
         } else {
             color = `#ff453a`
