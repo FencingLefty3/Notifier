@@ -1,5 +1,5 @@
 import { getStore } from '@netlify/blobs';
-import webpush from 'web-push';
+import { sendNotification, setVapidDetails } from 'web-push';
 
 export default async () => {
     console.info('Checking scheduled pushes', new Date().toISOString())
@@ -10,7 +10,7 @@ export default async () => {
         throw new Error('VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY must be configured')
     }
 
-    webpush.setVapidDetails(
+    setVapidDetails(
         'mailto:apis@fencinglefty.com',
         publicKey,
         privateKey
@@ -28,7 +28,7 @@ export default async () => {
 
         try {
             console.info('Sending scheduled push', key)
-            await webpush.sendNotification(
+            await sendNotification(
                 job.subscription,
                 JSON.stringify({ title: job.title, content: job.content })
             )
