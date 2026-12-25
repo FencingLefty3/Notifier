@@ -76,7 +76,7 @@ main {
         flex-direction: column !important;
     }
     .mainContent {
-        width: 90% !important;
+        width: 100% !important;
     }
 }
 

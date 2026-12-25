@@ -1,6 +1,8 @@
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, (ms * 1000)));
 const $ = (id) => document.getElementById(id)
 
+import { sendNotification } from "./notification.js";
+
 import {
   getLocals,
   getLocal,
@@ -22,17 +24,10 @@ const button = document.getElementById("notificationButton");
 button.addEventListener("click", () => {
   Notification.requestPermission().then((result) => {
     if (result === "granted") {
-      testNotification();
+      sendNotification("Test Notification", "Sent");
     }
   });
 });
-
-function testNotification() {
-    new Notification("Notifier", {
-    body: "Notifications are working.",
-    icon: "./assets/brand/notifier.png"
-  });
-}
 
 //local
 const queryString1 = window.location.search;
@@ -77,13 +72,24 @@ async function renderLocals(searchQuery = currentSearch) {
         .filter(local => !local.completedAt)
         .filter(local => !searchQuery || local.title.toLowerCase().includes(searchQuery.toLowerCase()))
         .forEach(local => {
+        const delay = new Date(local.date).getTime() - Date.now();
+        let color;
+        console.log(delay)
+        if (delay > 0) {
+            color = `var(--text-color2)`
+            setTimeout(() => {
+                sendNotification("Local Task", local.title)
+            }, delay)
+        } else {
+            color = `#ff453a`
+        }
         const point = document.createElement("div");
         point.className = "point";
         point.innerHTML = `<div class="point-row">
             <button class="point-complete-btn" data-id="${local.id}" aria-label="Complete ${local.title}"></button>
             <div class="point-content">
                 <span>${local.title}</span>
-                <p class="content-text">${formatShortDate(local.date)}</p>
+                <p style="color: ${color};" class="content-text">${formatShortDate(local.date)}</p>
             </div>
         </div>
         <button class="point-delete-btn" data-id="${local.id}"><img class="ico" src="assets/icons/trash.svg" alt="trash"></button>`;
