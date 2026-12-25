@@ -31,3 +31,20 @@ export async function enableNotifications(key) {
 
     return subscription
 }
+
+export async function schedulePushNotification({
+  id,
+  title,
+  content,
+  dueAt,
+  publicVapidKey,
+}) {
+  const subscription = await enableNotifications(publicVapidKey)
+  if (!subscription) return
+
+  await fetch('/api/schedule-notification', {
+    method: 'POST',
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id, title, content, dueAt, subscription }),
+  })
+}

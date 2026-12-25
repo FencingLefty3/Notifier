@@ -1,10 +1,11 @@
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, (ms * 1000)));
 const $ = (id) => document.getElementById(id)
 
-i
-import { enableNotifications, schedulePushNotification } from "./notification.js";
+import { enableNotifications, schedulePushNotification } from './notification.js';
 
 const Public_Key = 'BGZ5LAH8TmjY1nfhdDHtw-DPUKX_L2kz2qsB5ElErWZZ7_9qKYvOTnRwRg-2m-4AIvJgv_WkDNEZRLBwwdufsY8'
+const Max_Timeout = 2_147_483_647
+
 
 import {
   getLocals,
@@ -84,14 +85,19 @@ async function renderLocals(searchQuery = currentSearch) {
         .filter(local => !local.completedAt)
         .filter(local => !searchQuery || local.title.toLowerCase().includes(searchQuery.toLowerCase()))
         .forEach(local => {
-        const delay = new Date(local.date).getTime() - Date.now();
+        const dueAt = new Date(local.date).getTime();
+        const delay = dueAt - Date.now();
         let color;
         console.log(delay)
         if (delay > 0) {
             color = `var(--text-color2)`
-            setTimeout(() => {
-                sendNotification("Local Task", local.title)
-            }, delay)
+            schedulePushNotification({
+                id: local.id,
+                title: 'Local Tast',
+                content: local.title,
+                dueAt,
+                publicVapidKey: Public_Key,
+            })
         } else {
             color = `#ff453a`
         }
