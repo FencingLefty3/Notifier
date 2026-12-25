@@ -37,7 +37,6 @@ export async function schedulePushNotification({
   title,
   content,
   dueAt,
-  publicVapidKey,
 }) {
   if (
     !("serviceWorker" in navigator) ||

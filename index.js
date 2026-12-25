@@ -39,14 +39,16 @@ button.addEventListener("click", async () => {
     const subscription = await enableNotifications(Public_Key)
     if (!subscription) return
 
-    const registration = await navigator.serviceWorker.ready
-    await registration.showNotification("Notifier", {
-      body: "Notifications are enabled.",
-      icon: "/assets/brand/notifier.png",
+    await schedulePushNotification({
+      id: `test-${crypto.randomUUID()}`,
+      title: "Notifier test",
+      content: "Push delivery is working.",
+      dueAt: Date.now() + 5_000,
     })
+    console.info("Push test scheduled; it should arrive within about a minute.")
     await renderLocals()
   } catch (error) {
-    console.error("Failed to enable notifications", error)
+    console.error("Failed to schedule push test", error)
   }
 });
 
@@ -104,7 +106,6 @@ async function renderLocals(searchQuery = currentSearch) {
                 title: 'Local Tast',
                 content: local.title,
                 dueAt,
-                publicVapidKey: Public_Key,
             }).catch((error) => {
                 console.error("Failed to schedule notification for", local.id, error)
             })
