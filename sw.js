@@ -1,4 +1,4 @@
-const CACHE_NAME = 'notifier-cache-v2';
+const CACHE_NAME = 'notifier-cache-v3';
 const APP_SHELL = [
   './index.html',
   './index.css',

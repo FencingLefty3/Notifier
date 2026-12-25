@@ -1,6 +1,10 @@
 import { getStore } from "@netlify/blobs";
 
 export default async (req) => {
+    if (req.method === 'GET') {
+        return Response.json({ ok: true })
+    }
+
     const { id, title, content, dueAt, subscription } = await req.json()
 
     if (!id || !dueAt || !subscription) {
@@ -20,5 +24,5 @@ export default async (req) => {
 
 export const config = {
     path: '/api/schedule-notification',
-    method: ['POST'],
+    method: ['GET', 'POST'],
 }
