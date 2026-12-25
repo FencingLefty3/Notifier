@@ -3,10 +3,11 @@ const db = new Dexie("Notifier");
 
 const legacySchema = {
     local: "id, title, createdAt, completedAt",
-    settings: "syncs",
+    syncs: "title, code",
+    settings: "",
 };
 
-db.version(1).stores(legacySchema);
+db.version(2).stores(legacySchema);
 
 
 export async function createLocal(title, date) {
@@ -54,17 +55,19 @@ export async function deleteLocal(id) {
     await db.local.delete(id);
 }
 
-export async function createSettings(syncs) {
-    return await db.settings.put({ syncs: syncs || "" });
+export async function createSyncs(title, code) {
+    return await db.syncs.put({ title: title || "", code: code });
 }
 
+export const getSyncs = () => db.syncs.toArray();
+export const getSync = (id) => db.syncs.get(id);
 
-export async function getSettings() {
-    return await db.settings.toArray();
+export async function updateSyncs(title, code) {
+    return await createSyncs(title, code);
 }
 
-export async function updateSettings(syncs) {
-    return await createSettings(syncs);
+export async function deleteSyncs(id) {
+    await db.syncs.delete(id);
 }
 
 console.log("database.js loaded");

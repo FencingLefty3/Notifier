@@ -3,6 +3,8 @@ const APP_SHELL = [
   './index.html',
   './index.css',
   './index.js',
+  './database.js',
+  "./notification.js",
   './assets/brand/notifier.png',
   './assets/icons/bell.svg',
   './assets/icons/bell-dot.svg',
@@ -21,6 +23,17 @@ self.addEventListener('install', function (event) {
     })
   );
 });
+
+self.addEventListener('push', (e) => {
+  const data = e.data ? e.data.json() : {}
+
+  e.waitUntil(
+    self.registration.showNotification(data.title || "Notification", {
+      body: data.content || "",
+      icon: "/assets/brand/notifier.png",
+    })
+  )
+})
 
 self.addEventListener('activate', function (event) {
   console.log('Service Worker activating.');

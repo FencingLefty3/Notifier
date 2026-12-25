@@ -23,19 +23,15 @@
         <div class="row-section" style="height: fit-content;">
           <button id="notificationButton" style="color: var(--accent-color3);"><img style="height: 1.2rem;" src="assets/icons/bell.svg"></button>       
         <div class="column-section">
-            <button id="createLocalButton" class="addbtn" style="color: var(--accent-color3); width: 100%;">Create </button>       
+            <button id="createLocalButton" class="addbtn" style="color: var(--accent-color3); width: 100%;">Local </button>       
             <button id="createSyncButton" class="syncbtn" style="color: var(--accent-color3); width: 100%;">Sync </button>       
         </div></div>
     </nav>
-    <main>
+    <main id="main">
       <div class="column-section mainContent">
         <div style="justify-content: space-between; width: 80%;" class="row-section"><h5 style="margin: 0;">Local</h5> <button style="color: var(--accent-color3); "><img style="height: 1.2rem;" src="assets/icons/hard-drive.svg"></button></button></div>
         <hr style="margin-bottom: 2rem; width: 85%;">
         <div id="localContainer"></div>
-      </div><div class="column-section mainContent"> 
-        <div style="justify-content: space-between; width: 80%;" class="row-section"><h5 style="margin: 0;">Sync</h5> <button id="syncListButton" style="color: var(--accent-color3); "><img style="height: 1.2rem;" src="assets/icons/refresh-ccw.svg"></button></div>
-        <hr style="margin-bottom: 2rem; width: 85%;">
-        <div id="syncContainer"></div>
       </div>
     </main>
     <dialog id="localCreate">
@@ -47,6 +43,16 @@
             <button style="width: 100%;" type="submit" class="subbtn"><img class="ico" src="assets/icons/arrow-up.svg" alt="Search"></button></div>
         </form>
     </dialog>
+    <!--                     -->
+    <dialog id="syncListCreate">
+        <form  id="syncListCreateFrm" class="localCreateFrm">
+            <input type="hidden" name="tag" id="localTagInput" value="0">
+            <div style="display: flex;flex-direction: column;align-items: left;gap: 10px;"><input class="formInput" name="title" required type="text" placeholder="Synced List Name" id="listTitleInput">
+            <div style="display: flex;flex-direction: row;align-items: center;gap: 10px;justify-content: space-between;">
+            <button style="width: 100%;" type="submit" class="subbtn"><img class="ico" src="assets/icons/arrow-up.svg" alt="Search"></button></div>
+        </form>
+    </dialog>
   </body>
   <script type="module" src="index.js"></script>
 </html>
+

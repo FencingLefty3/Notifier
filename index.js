@@ -1,7 +1,10 @@
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, (ms * 1000)));
 const $ = (id) => document.getElementById(id)
 
-import { sendNotification } from "./notification.js";
+i
+import { enableNotifications, schedulePushNotification } from "./notification.js";
+
+const Public_Key = 'BGZ5LAH8TmjY1nfhdDHtw-DPUKX_L2kz2qsB5ElErWZZ7_9qKYvOTnRwRg-2m-4AIvJgv_WkDNEZRLBwwdufsY8'
 
 import {
   getLocals,
@@ -9,15 +12,24 @@ import {
   createLocal,
   updateLocal,
   completeLocal,
-  deleteLocal
+  deleteLocal,
+  createSyncs,
+  getSyncs,
+  getSync,
+  updateSyncs,
+  deleteSyncs,
 } from "./database.js";
 
 const createlocalButton = $('createLocalButton')
+const createSyncButton = $('createSyncButton')
 const localContainer = $("localContainer");
 const localDialog = $("localCreate");
 const localForm = $("localCreateFrm");
+const syncListCreate = $('syncListCreate')
+const syncListForm = $('syncListCreateFrm')
 const status = $("appStatus");
 let editingLocalId = null;
+let editingSyncId = null;
 let currentSearch = null;
 
 const button = document.getElementById("notificationButton");
@@ -183,6 +195,62 @@ if (localContainer) {
 
 
 
+//sync lists
+
+function opensyncListCreateDialog() {
+    if (syncListCreate && typeof syncListCreate.showModal === "function") {
+        syncListCreate.showModal();
+    }
+}
+
+if (syncListForm) {
+    syncListForm.addEventListener("submit", async (event) => { 
+       
+        console.log("Form submitted");
+        const formData = new FormData(syncListForm);
+        const title = formData.get("title");
+        if (!title) { return; }
+
+        const code = Math.floor(100000 + Math.random() * 900000).toString();
+    
+        if (editingLocalId) {
+            await updateSyncs(editingLocalId, title, code);
+            editingLocalId = null;
+        } else {
+            await createSyncs(title, code);
+        }
+    
+        renderLocals();
+    });
+}
+
+if (createSyncButton) {
+    createSyncButton.addEventListener("click", async () => {
+        editingSyncId = null;
+        opensyncListCreateDialog();
+    });
+}
+
+async function renderSyncedLists() {
+    const mainContainer = document.getElementById("main");
+    if (!mainContainer) return;
+
+    const syncs = await getSyncs();
+    
+
+    syncs
+        .forEach(sync => {
+        const div = document.createElement("div");
+        div.className = "column-section mainContent";
+        div.innerHTML = `
+            <div style="justify-content: space-between; width: 80%;" class="row-section"><h5 style="margin: 0;">${sync.title}</h5> <button id="syncListButton" style="color: var(--accent-color3); "><img style="height: 1.2rem;" src="assets/icons/refresh-ccw.svg"></button></div>
+            <hr style="margin-bottom: 2rem; width: 85%;">
+            <div id="syncContainer"></div>`;
+        mainContainer.appendChild(div);
+    });
+}
+
+
 
 
 
@@ -196,3 +264,4 @@ if (localContainer) {
 
 
 if (localContainer) renderLocals();
+if ($('main')) renderSyncedLists()
