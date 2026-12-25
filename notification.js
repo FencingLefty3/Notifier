@@ -16,20 +16,14 @@ export async function enableNotifications(key) {
   const registration = await navigator.serviceWorker.register('/sw.js')
   await navigator.serviceWorker.ready
 
-  const subscription = 
+  const subscription =
     (await registration.pushManager.getSubscription()) ||
     (await registration.pushManager.subscribe({
       userVisibleOnly: true,
       applicationServerKey: urlBase64TO8Array(key)
     }))
 
-    await fetch("/api/save-subscription", {
-      method: 'POST',
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(subscription),
-    })
-
-    return subscription
+  return subscription
 }
 
 export async function schedulePushNotification({
@@ -42,9 +36,12 @@ export async function schedulePushNotification({
   const subscription = await enableNotifications(publicVapidKey)
   if (!subscription) return
 
-  await fetch('/api/schedule-notification', {
+  const response = await fetch('/api/schedule-notification', {
     method: 'POST',
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ id, title, content, dueAt, subscription }),
   })
+  if (!response.ok) {
+    throw new Error(`Failed to schedule notification: ${response.status} ${response.statusText}`)
+  }
 }

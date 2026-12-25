@@ -8,17 +8,17 @@ export default async (req) => {
     }
 
     const store = getStore('scheduled-pushes')
-    await store.setJSON(String(id)), {
+    await store.setJSON(String(id), {
         title,
         content,
         dueAt: Number(dueAt),
         subscription,
-    }
+    })
 
     return Response.json({ ok: true })
 }
 
 export const config = {
-    path: `/api/schedule-notification`,
-    method: 'POST',
+    path: '/api/schedule-notification',
+    method: ['POST'],
 }

@@ -2,14 +2,21 @@ import { getStore } from '@netlify/blobs';
 import webpush from 'web-push';
 
 export default async () => {
-    const { blobs } = await Store.list()
+    webpush.setVapidDetails(
+        'mailto:apis@fencinglefty.com',
+        process.env.VAPID_PUBLIC_KEY,
+        process.env.VAPID_PRIVATE_KEY
+    )
+
+    const store = getStore('scheduled-pushes')
+    const { blobs } = await store.list()
     const now = Date.now()
 
     for (const { key } of blobs) {
-        const job = await Store.get(key, { type: 'json' })
+        const job = await store.get(key, { type: 'json' })
         if (!job || job.dueAt > now ) continue
 
-        await Store.delete(key)
+        await store.delete(key)
 
         try {
             await webpush.sendNotification(
