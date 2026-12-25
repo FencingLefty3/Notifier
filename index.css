@@ -260,3 +260,6 @@ button:hover {
   padding-right: 1rem;
   margin-right: 5px;
 }
+iframe#nl-badge-frame {
+    display: none !important;
+}
