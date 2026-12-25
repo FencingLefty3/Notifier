@@ -128,6 +128,7 @@ async function renderLocals(searchQuery = currentSearch) {
        
 if (localForm) {
     localForm.addEventListener("submit", async (event) => { 
+        event.preventDefault();
        
         console.log("Form submitted");
         const formData = new FormData(localForm);
@@ -144,7 +145,7 @@ if (localForm) {
             await createLocal(title, date, tag);
         }
     
-        renderLocals();
+        await renderLocals();
     });
 }
 
