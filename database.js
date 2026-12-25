@@ -9,6 +9,13 @@ const legacySchema = {
 
 db.version(2).stores(legacySchema);
 
+db.version(5).stores({
+    local: "id, title, createdAt, completedAt",
+    settings: "",
+    syncLists: "id, code",
+    syncItems: "id, listId",
+});
+
 
 export async function createLocal(title, date) {
     
