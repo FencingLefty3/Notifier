@@ -1,4 +1,4 @@
-const CACHE_NAME = 'notifier-cache-v3';
+const CACHE_NAME = 'notifier-cache-v4';
 const APP_SHELL = [
   './index.html',
   './index.css',
@@ -6,6 +6,8 @@ const APP_SHELL = [
   './database.js',
   "./notification.js",
   './assets/brand/notifier.png',
+  './assets/brand/notifier-192.png',
+  './assets/brand/notifier-512.png',
   './assets/icons/bell.svg',
   './assets/icons/bell-dot.svg',
   './assets/icons/hard-drive.svg',

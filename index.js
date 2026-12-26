@@ -45,6 +45,14 @@ let editingSyncId = null;
 let editingSyncItemId = null
 let currentSearch = null;
 
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch((error) => {
+      console.error("Service worker registration failed", error)
+    })
+  })
+}
+
 const button = document.getElementById("notificationButton");
 button.addEventListener("click", async () => {
   try {
