@@ -31,7 +31,7 @@
       <div class="column-section mainContent">
         <div style="justify-content: space-between; width: 80%;" class="row-section"><h5 style="margin: 0;">Local</h5> <button style="color: var(--accent-color3); "><img id="localButton" style="height: 1.2rem;" src="assets/icons/hard-drive.svg"></button></button></div>
         <hr style="margin-bottom: 2rem; width: 85%;">
-        <div id="localContainer"></div>
+        <div class="ItemContainer" id="localContainer"></div>
       </div>
     </main>
     <dialog id="localCreate">
@@ -55,7 +55,7 @@
     <!--                     -->
     <dialog id="syncItemCreate">
         <form  id="syncItemCreateFrm" class="localCreateFrm">
-            <input type="hidden" name="tag" id="localTagInput" value="0">
+            <input type="hidden" name="parent" id="syncParentInput" value="null">
             <div style="display: flex;flex-direction: column;align-items: left;gap: 10px;"><input class="formInput" name="title" required type="text" placeholder="Notification Name" id="listTitleInput">
             <input class="formInput2" name="date" required type="datetime-local" placeholder="Date" id="localDateInput" style="width: 100%;"></div>
             <div style="display: flex;flex-direction: row;align-items: center;gap: 10px;justify-content: space-between;">

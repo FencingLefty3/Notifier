@@ -1,5 +1,5 @@
 import Dexie from "https://cdn.jsdelivr.net/npm/dexie@4.4.7/dist/dexie.mjs";
-const db = new Dexie("Notifier");
+export const db = new Dexie("Notifier");
 
 const legacySchema = {
     local: "id, title, createdAt, completedAt",
@@ -62,20 +62,40 @@ export async function deleteLocal(id) {
     await db.local.delete(id);
 }
 
-export async function createSyncs(title, code) {
-    return await db.syncs.put({ title: title || "", code: code });
-}
+export const createSyncLists = (title, code) =>
+    db.syncLists.add({ id: crypto.randomUUID(), title, code });
 
-export const getSyncs = () => db.syncs.toArray();
-export const getSync = (id) => db.syncs.get(id);
+export const getSyncLists = () => db.syncLists.toArray();
+export const getSyncList = (id) => db.syncLists.get(id);
 
-export async function updateSyncs(title, code) {
-    return await createSyncs(title, code);
-}
+export const updateSyncLists = (id, title) => db.syncLists.update(id, { title });
 
-export async function deleteSyncs(id) {
-    await db.syncs.delete(id);
+export const deleteSyncLists = (id) => db.syncLists.delete(id);
+
+
+
+export const createSyncs = (title, date, listId) =>
+    db.syncItems.add({ id: crypto.randomUUID(), title, date, listId });
+
+export const getSyncs = () => db.syncItems.toArray();
+export const getSync = (id) => db.syncItems.get(id);
+
+export const updateSyncs = (id, title, date) =>
+    db.syncItems.update(id, { title, date });
+
+export const deleteSyncs = (id) => db.syncItems.delete(id);
+
+export async function completeSync(id) {
+    const local = await db.syncItems.get(id);
+    if (!local || local.completedAt) return null;
+
+    const now = Date.now();
+    await db.syncItems.update(id, { completedAt: now, lastTouchedAt: now });
+
+    return { outcome: "completed", points: 0 };
 }
 
 console.log("database.js loaded");
 console.log(typeof createList);
+
+window.db = db;

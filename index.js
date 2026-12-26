@@ -14,11 +14,17 @@ import {
   updateLocal,
   completeLocal,
   deleteLocal,
+  createSyncLists,
+  getSyncLists,
+  getSyncList,
+  updateSyncLists,
+  deleteSyncLists,
   createSyncs,
   getSyncs,
   getSync,
   updateSyncs,
   deleteSyncs,
+  completeSync,
 } from "./database.js";
 
 const createlocalButton = $('createLocalButton')
@@ -36,6 +42,7 @@ const SyncButton = $('')
 const status = $("appStatus");
 let editingLocalId = null;
 let editingSyncId = null;
+let editingSyncItemId = null
 let currentSearch = null;
 
 const button = document.getElementById("notificationButton");
@@ -233,8 +240,9 @@ function opensyncListCreateDialog() {
 }
 
 if (syncListForm) {
-    syncListForm.addEventListener("submit", async (event) => { 
-       
+    syncListForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
         console.log("Form submitted");
         const formData = new FormData(syncListForm);
         const title = formData.get("title");
@@ -242,14 +250,14 @@ if (syncListForm) {
 
         const code = Math.floor(100000 + Math.random() * 900000).toString();
     
-        if (editingLocalId) {
-            await updateSyncs(editingLocalId, title, code);
-            editingLocalId = null;
+        if (editingSyncId) {
+            await updateSyncLists(editingSyncId, title, code);
+            editingSyncId = null;
         } else {
-            await createSyncs(title, code);
+            await createSyncLists(title, code);
         }
     
-        renderLocals();
+        await renderSyncedLists();
     });
 }
 
@@ -270,27 +278,36 @@ async function renderSyncedLists() {
     const mainContainer = document.getElementById("main");
     if (!mainContainer) return;
 
-    const syncs = await getSyncs();
+    mainContainer.querySelectorAll(".syncListSection").forEach((section) => section.remove());
+    const syncs = await getSyncLists();
     
 
     syncs
         .forEach(sync => {
         const div = document.createElement("div");
-        div.className = "column-section mainContent";
+        div.className = "column-section mainContent syncListSection";
         div.innerHTML = `
-            <div style="justify-content: space-between; width: 80%;" class="row-section"><h5 style="margin: 0;">${sync.title}</h5><p style="color: var(--text-color2);" class="content-text">${sync.code}</p> <button id="syncListButton" style="color: var(--accent-color3); "><img id="${sync.code}Create" style="height: 1.2rem;" src="assets/icons/refresh-ccw.svg"></button></div>
+            <div style="justify-content: space-between; width: 80%;" class="row-section"><h5 style="margin: 0;">${sync.title}</h5><p style="color: var(--text-color2);" class="content-text">${sync.code}</p> <button class="syncListButton" id="syncListButton" style="color: var(--accent-color3); "><img id="${sync.code}Create" style="height: 1.2rem;" src="assets/icons/refresh-ccw.svg"></button></div>
             <hr style="margin-bottom: 2rem; width: 85%;">
-            <div id="syncContainer"></div>`;
+            <div class="ItemContainer syncItemContainer" id="${sync.id}"></div>`;
+        const button = div.querySelector('.syncListButton');
+        button.addEventListener('click', (event) => {
+            opensyncItemCreateDialog(sync.id)
+        });
+
         mainContainer.appendChild(div);
     });
+    await renderSyncs();
 }
 
 
 
 //sync item
 
-function opensyncItemCreateDialog() {
+function opensyncItemCreateDialog(id) {
+    document.getElementById('syncParentInput').value = null
     if (syncCreate && typeof syncCreate.showModal === "function") {
+        document.getElementById('syncParentInput').value = id
         syncCreate.showModal();
     }
 }
@@ -302,10 +319,10 @@ syncCreate.addEventListener("click", (event) => {
 })
 
 async function renderSyncs(searchQuery = currentSearch) {
-    const localContainer = document.getElementById("localContainer");
-    if (!localContainer) return;
-
-    const locals = await getLocals();
+    const syncItems = await getSyncs();
+    document.querySelectorAll(".syncItemContainer").forEach((container) => {
+        container.innerHTML = "";
+    });
     
     const formatShortDate = (datetimeLocalStr) => {
     if (!datetimeLocalStr) return "";
@@ -325,26 +342,25 @@ async function renderSyncs(searchQuery = currentSearch) {
         : dateStr;
     };
 
+    syncItems
+        .filter(item => !item.completedAt)
+        .filter(item => !searchQuery || item.title.toLowerCase().includes(searchQuery.toLowerCase()))
+        .forEach(item => {
+        const itemContainer = document.getElementById(item.listId);
+        if (!itemContainer) return;
 
-    localContainer.innerHTML = "";
-
-    locals
-        .filter(local => !local.completedAt)
-        .filter(local => !searchQuery || local.title.toLowerCase().includes(searchQuery.toLowerCase()))
-        .forEach(local => {
-        const dueAt = new Date(local.date).getTime();
+        const dueAt = new Date(item.date).getTime();
         const delay = dueAt - Date.now();
         let color;
-        console.log(delay)
         if (delay > 0) {
             color = `var(--text-color2)`
             schedulePushNotification({
-                id: local.id,
+                id: item.id,
                 title: 'Local Tast',
-                content: local.title,
+                content: item.title,
                 dueAt,
             }).catch((error) => {
-                console.error("Failed to schedule notification for", local.id, error)
+                console.error("Failed to schedule notification for", item.id, error)
             })
         } else {
             color = `#ff453a`
@@ -352,14 +368,14 @@ async function renderSyncs(searchQuery = currentSearch) {
         const point = document.createElement("div");
         point.className = "point";
         point.innerHTML = `<div class="point-row">
-            <button class="point-complete-btn" data-id="${local.id}" aria-label="Complete ${local.title}"></button>
+            <button class="point-complete-btn" data-id="${item.id}" aria-label="Complete ${item.title}"></button>
             <div class="point-content">
-                <span>${local.title}</span>
-                <p style="color: ${color};" class="content-text">${formatShortDate(local.date)}</p>
+                <span>${item.title}</span>
+                <p style="color: ${color};" class="content-text">${formatShortDate(item.date)}</p>
             </div>
         </div>
-        <button class="point-delete-btn" data-id="${local.id}"><img class="ico" src="assets/icons/trash.svg" alt="trash"></button>`;
-        localContainer.appendChild(point);
+        <button class="point-delete-btn" data-id="${item.id}"><img class="ico" src="assets/icons/trash.svg" alt="trash"></button>`;
+        itemContainer.appendChild(point);
     });
 }
        
@@ -371,17 +387,18 @@ if (syncForm) {
         const formData = new FormData(syncForm);
         const title = formData.get("title");
         const date = formData.get("date");
-        console.log("Form read: ", title, date);
-        if (!title) { return; }
+        const parent = formData.get("parent")
+        console.log("Form read: ", title, date, parent);
+        if (!title || !parent) { return; }
     
-        if (editingSyncId) {
-            await updatSync(editingSyncId, title, date);
-            editingSyncId = null;
+        if (editingSyncItemId) {
+            await updateSyncs(editingSyncItemId, title, date);
+            editingSyncItemId = null;
         } else {
-            await createSync(title, date);
+            await createSyncs(title, date, parent);
         }
     
-        await renderSync();
+        await renderSyncedLists();
     });
 }
 
@@ -393,13 +410,19 @@ if (createSyncItem) {
 }
 if (SyncButton) {
     SyncButton.addEventListener("click", async () => {
-        editingSyncId = null;
+        editingSyncItemId = null;
         opensyncItemCreateDialog();
     });
 }
 
-/*if (SyncContainer) {
-    SyncContainer.addEventListener("click", async (event) => {
+async function SyncItemHandeler() {
+    const mainContainer = document.getElementById("main");
+    if (!mainContainer) return;
+
+    mainContainer.addEventListener("click", async (event) => {
+        const container = event.target.closest(".syncItemContainer");
+        if (!container) return;
+
         console.log("Sync container clicked");
 
         const completeButton = event.target.closest(".point-complete-btn");
@@ -416,37 +439,33 @@ if (SyncButton) {
         const result = await completeSync(id);
         console.log("Completed:", id, result);
  
-        await renderSync();
+        await renderSyncs();
         
         return;
     }
 
-    const button = event.target.closest(".point-delete-btn");
+        const button = event.target.closest(".point-delete-btn");
 
-    if (button) {
-        const id = button.dataset.id;
+        if (button) {
+            const id = button.dataset.id;
 
-        await deleteSync(id);
+            await deleteSyncs(id);
+            await renderSyncs();
+            return;
+        }
 
-        await renderSync();
-        return;
-    }
-    console.log("Clicked on a local item");
+        const point = event.target.closest(".point");
+        if (!point) return;
 
-    const point = event.target.closest(".point");
+        const syncItem = await getSync(point.querySelector(".point-delete-btn").dataset.id);
+        if (!syncItem) return;
 
-    if (!point) return;
-
-    const local = await getLocal(point.querySelector(".point-delete-btn").dataset.id);
-
-        if (!local) return;
-
-        editingLocalId = local.id;
-        syncForm.querySelector('[name="title"]').value = local.title;
-        syncForm.querySelector('[name="date"]').value = local.date;
-        opensyncItemCreateDialog();
-
-})}*/
+        editingSyncItemId = syncItem.id;
+        syncForm.querySelector('[name="title"]').value = syncItem.title;
+        syncForm.querySelector('[name="date"]').value = syncItem.date;
+        opensyncItemCreateDialog(syncItem.listId);
+    });
+}
 
 
 
@@ -455,6 +474,6 @@ if (SyncButton) {
 
 
 
-
-if (localContainer) renderLocals();
+if (localContainer) renderLocals()
 if ($('main')) renderSyncedLists()
+SyncItemHandeler()
