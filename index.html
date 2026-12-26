@@ -47,9 +47,12 @@
     <dialog id="syncListCreate">
         <form  id="syncListCreateFrm" class="localCreateFrm">
             
-            <div style="display: flex;flex-direction: column;align-items: left;gap: 10px;"><input class="formInput" name="title" required type="text" placeholder="Synced List Name" id="listTitleInput">
+            <div style="display: flex;flex-direction: column;align-items: left;gap: 10px;">
+              <input class="formInput" name="title" required type="text" placeholder="Synced List Name" id="syncListTitleInput">
+              <input class="formInput" name="code" required type="hidden" maxlength="6" pattern="[0-9]{6}" maxlength="6" placeholder="Synced List 6 Digit Code" id="listCodeInput">
             <div style="display: flex;flex-direction: row;align-items: center;gap: 10px;justify-content: space-between;">
-            <button style="width: 100%;" type="submit" class="subbtn"><img class="ico" src="assets/icons/arrow-up.svg" alt="Search"></button></div>
+              <button style="width: 10%; display: flex; flex-direction: row; gap: 4px;" type="button" name="action" id="listActionInput" class="subbtn" value="0"><img  class="ico" src="assets/icons/file-plus-corner.svg" alt="Action"><p style="margin: 0;">New</p></button>
+            <button style="width: 90%;" type="submit" class="subbtn"><img class="ico" src="assets/icons/arrow-up.svg" alt="Search"></button></div>
         </form>
     </dialog>
     <!--                     -->

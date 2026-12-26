@@ -238,26 +238,58 @@ function opensyncListCreateDialog() {
         syncListCreate.showModal();
     }
 }
+const listActionInput = $('listActionInput')
+const actions = {
+  0: { icon: 'assets/icons/file-plus-corner.svg', label: 'New' },
+  1: { icon: 'assets/icons/cloud-download.svg', label: 'Load' },
+};
+if (listActionInput) {
+    const listTitleInput = syncListForm.querySelector('[name="title"]');
+    const listCodeInput = syncListForm.querySelector('[name="code"]');
 
+    listActionInput.addEventListener("click", () => {
+        const nextTag = (Number(listActionInput.value || "0") + 1) % Object.keys(actions).length;
+        listActionInput.value = nextTag;
+        listActionInput.querySelector("img").src = actions[nextTag].icon;
+        listActionInput.querySelector("p").textContent = actions[nextTag].label;
+        listTitleInput.type = nextTag === 0 ? 'text' : 'hidden';
+        listTitleInput.required = nextTag === 0;
+        listCodeInput.type = nextTag === 0 ? 'hidden' : 'text';
+        listCodeInput.required = nextTag !== 0;
+    });
+}
 if (syncListForm) {
     syncListForm.addEventListener("submit", async (event) => {
-        event.preventDefault();
-
         console.log("Form submitted");
         const formData = new FormData(syncListForm);
         const title = formData.get("title");
-        if (!title) { return; }
-
-        const code = Math.floor(100000 + Math.random() * 900000).toString();
+        const action = $('listActionInput').value
+        console.log(action)
+        if (action == 0) { 
+            const code = Math.floor(100000 + Math.random() * 900000).toString();
     
-        if (editingSyncId) {
-            await updateSyncLists(editingSyncId, title, code);
-            editingSyncId = null;
+            if (editingSyncId) {
+                await updateSyncLists(editingSyncId, title, code);
+                editingSyncId = null;
+            } else {
+                await createSyncLists(title, code);
+            }
+        
+            await renderSyncedLists();
         } else {
-            await createSyncLists(title, code);
-        }
+            const code = formData.get("code");
     
-        await renderSyncedLists();
+            if (editingSyncId) {
+                await updateSyncLists(editingSyncId, title, code);
+                editingSyncId = null;
+            } else {
+                await createSyncLists(title, code);
+            }
+        
+            await renderSyncedLists();
+        }
+
+        
     });
 }
 
