@@ -2,5 +2,8 @@
   "dependencies": {
     "dexie": "^4.4.7",
     "web-push": "^4.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
   }
 }
