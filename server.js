@@ -1,6 +1,8 @@
 import express from 'express'
 import webpush from 'web-push'
 
+
+//notifacations
 const app = express()
 app.use(express.json())
 
@@ -37,3 +39,5 @@ setInterval(async () => {
         }
     }
 }, 30_000)
+
+//sync

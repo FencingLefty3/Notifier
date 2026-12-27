@@ -274,7 +274,8 @@ if (syncListForm) {
         const action = $('listActionInput').value
         console.log(action)
         if (action == 0) { 
-            const code = Math.floor(100000 + Math.random() * 900000).toString();
+            const code = Array.from(crypto.getRandomValues(new Uint8Array(10)),
+                (b) => b.toString(16).padStart(2, "0")).join("");
     
             if (editingSyncId) {
                 await updateSyncLists(editingSyncId, title, code);

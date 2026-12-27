@@ -69,7 +69,9 @@ main {
     display: flex;
     flex-direction: row;
     justify-content: center;
+    flex-wrap: wrap;
     margin-top: 1rem;
+    row-gap: 1rem;
 }
 @media (orientation: portrait) {
     main {
