@@ -267,6 +267,12 @@ if (listActionInput) {
     });
 }
 if (syncListForm) {
+    $('listDeleteInput').addEventListener('click', async () => {
+        const id = button.dataset.id;
+            await deleteSyncs(id);
+            await renderSyncs();
+            return;
+    })
     syncListForm.addEventListener("submit", async (event) => {
         console.log("Form submitted");
         const formData = new FormData(syncListForm);
@@ -274,7 +280,7 @@ if (syncListForm) {
         const action = $('listActionInput').value
         console.log(action)
         if (action == 0) { 
-            const code = Array.from(crypto.getRandomValues(new Uint8Array(10)),
+            const code = Array.from(crypto.getRandomValues(new Uint8Array(4)),
                 (b) => b.toString(16).padStart(2, "0")).join("");
     
             if (editingSyncId) {
@@ -305,9 +311,18 @@ if (syncListForm) {
 if (createSyncButton) {
     createSyncButton.addEventListener("click", async () => {
         editingSyncId = null;
+        syncListForm.querySelector('[name="title"]').value = "";
+        syncListForm.querySelector('[name="code"]').value = "";
+        syncListForm.querySelector('[name="code"]').readOnly = false;
+        syncListForm.querySelector('[name="title"]').type = 'text';
+        syncListForm.querySelector('[name="code"]').type = 'hidden';
+        syncListForm.querySelector('[name="action"]').hidden = false;
+        syncListForm.querySelector('[name="delete"]').hidden = true;
+        wait(1)
         opensyncListCreateDialog();
     });
 }
+
 syncListCreate.addEventListener("click", (event) => {
   if (event.target === syncListCreate) {
     syncListCreate.close();
@@ -318,7 +333,6 @@ syncListCreate.addEventListener("click", (event) => {
 async function renderSyncedLists() {
     const mainContainer = document.getElementById("main");
     if (!mainContainer) return;
-
     mainContainer.querySelectorAll(".syncListSection").forEach((section) => section.remove());
     const syncs = await getSyncLists();
     
@@ -341,6 +355,47 @@ async function renderSyncedLists() {
     await renderSyncs();
 }
 
+async function SyncListHandeler() {
+    const mainContainer = document.getElementById("main");
+    if (!mainContainer) return;
+
+    mainContainer.addEventListener("click", async (event) => {
+        if (event.target.closest("dialog")) return;
+
+        const container = event.target.closest(".syncListSection");
+        if (!container) return;
+
+        if (event.target.closest(".syncListButton")) return;
+
+        const button = event.target.closest(".point-delete-btn");
+        if (button) {
+            const id = button.dataset.id;
+            await deleteSyncs(id);
+            await renderSyncs();
+            return;
+        }
+
+        const itemContainer = container.querySelector(".syncItemContainer");
+        if (!itemContainer) return;
+
+        const syncList = await getSyncList(itemContainer.id);
+        if (!syncList) return;
+
+        const titleInput = syncListForm.querySelector('[name="title"]');
+        const codeInput = syncListForm.querySelector('[name="code"]');
+
+        editingSyncId = syncList.id;
+        titleInput.type = "text";
+        codeInput.type = "text";
+        titleInput.value = syncList.title;
+        codeInput.value = syncList.code;
+        codeInput.readOnly = true;
+
+        syncListForm.querySelector('[name="action"]').hidden = true;
+        syncListForm.querySelector('[name="delete"]').hidden = false;
+        opensyncListCreateDialog();
+    });
+}
 
 
 //sync item
@@ -518,3 +573,4 @@ async function SyncItemHandeler() {
 if (localContainer) renderLocals()
 if ($('main')) renderSyncedLists()
 SyncItemHandeler()
+SyncListHandeler()
