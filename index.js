@@ -268,10 +268,15 @@ if (listActionInput) {
 }
 if (syncListForm) {
     $('listDeleteInput').addEventListener('click', async () => {
-        const id = button.dataset.id;
-            await deleteSyncs(id);
-            await renderSyncs();
+        if (!editingSyncId) {
+            console.error("Cannot delete synced list: no list is selected");
             return;
+        }
+
+        await deleteSyncLists(editingSyncId);
+        editingSyncId = null;
+        syncListCreate.close();
+        await renderSyncedLists();
     })
     syncListForm.addEventListener("submit", async (event) => {
         console.log("Form submitted");
@@ -342,7 +347,7 @@ async function renderSyncedLists() {
         const div = document.createElement("div");
         div.className = "column-section mainContent syncListSection";
         div.innerHTML = `
-            <div style="justify-content: space-between; width: 80%;" class="row-section"><h5 style="margin: 0;">${sync.title}</h5><p style="color: var(--text-color2);" class="content-text">${sync.code}</p> <button class="syncListButton" id="syncListButton" style="color: var(--accent-color3); "><img id="${sync.code}Create" style="height: 1.2rem;" src="assets/icons/refresh-ccw.svg"></button></div>
+            <div style="justify-content: space-between; width: 80%;" class="row-section"><h5 style="margin: 0;">${sync.title}</h5><p style="color: var(--text-color2);" class="content-text">${sync.code}</p> <button class="syncListButton" id="syncListButton" style="color: var(--accent-color3); "><svg id="${sync.code}Create" style="height: 1.2rem;"xmlns="http://www.w3.org/2000/svg"width="24"height="24"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="2"stroke-linecap="round"stroke-linejoin="round"><path d="M16 19h6" /><path d="M19 16v6" /><path d="M2 12a9 9 0 009 9 10 10 0 001.47-.117" /><path d="M2 3v5h5" /><path d="M20 12a9 9 0 00-9-9 9.75 9.75 0 00-6.74 2.74L2 8" /></svg></button></div>
             <hr style="margin-bottom: 2rem; width: 85%;">
             <div class="ItemContainer syncItemContainer" id="${sync.id}"></div>`;
         const button = div.querySelector('.syncListButton');
