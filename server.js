@@ -1,6 +1,6 @@
 import express from 'express'
 import webpush from 'web-push'
-
+import { db } from './database.js'
 
 //notifacations
 const app = express()
@@ -39,6 +39,3 @@ setInterval(async () => {
         }
     }
 }, 30_000)
-
-//sync
-

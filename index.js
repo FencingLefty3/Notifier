@@ -1,6 +1,7 @@
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, (ms * 1000)));
 const $ = (id) => document.getElementById(id)
 
+import { sync } from "./sync.js";
 import { enableNotifications, schedulePushNotification } from './notification.js';
 
 const Public_Key = 'BGZ5LAH8TmjY1nfhdDHtw-DPUKX_L2kz2qsB5ElErWZZ7_9qKYvOTnRwRg-2m-4AIvJgv_WkDNEZRLBwwdufsY8'
@@ -568,7 +569,14 @@ async function SyncItemHandeler() {
     });
 }
 
-
+async function refresh(code) {
+    try {
+        await sync(code)
+    } catch (err) {
+        console.error(err)
+    }
+    await renderSyncedLists()
+}
 
 
 
@@ -579,3 +587,5 @@ if (localContainer) renderLocals()
 if ($('main')) renderSyncedLists()
 SyncItemHandeler()
 SyncListHandeler()
+refresh()
+window.addEventListener("online", () => refresh())
