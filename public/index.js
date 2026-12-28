@@ -611,8 +611,7 @@ navigator.serviceWorker.addEventListener('message', async (event) => {
     $('taskInfo').querySelector('.point-complete-btn').addEventListener('click', async () => {
         const id = item.id;
  
-        // Let the check land visually before the row disappears.
-        completeButton.classList.add("checked");
+        $('taskInfo').querySelector('.point-complete-btn').classList.add("checked");
         await new Promise(resolve => setTimeout(resolve, 360));
  
         
