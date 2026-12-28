@@ -80,3 +80,18 @@ self.addEventListener('fetch', function (event) {
   );
 });
 
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url || '/', self.location.origin).href;
+
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const open = windows.find((w) => new URL(w.url).origin === self.location.origin);
+
+    if (!open) return self.clients.openWindow(url);
+
+    await open.focus();
+    open.postMessage({ type: 'notification-click', url });
+  })());
+});
