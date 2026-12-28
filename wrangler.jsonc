@@ -7,5 +7,9 @@
     { "binding": "DB", "database_name": "notifier", "database_id": "cda3c8bc-6c14-4c8a-85be-b3d506f665d9" }
   ],
   "compatibility_flags": ["nodejs_compat"],
-  "triggers": { "crons": ["* * * * *"] }
+  "triggers": { "crons": [] },
+  "durable_objects": {
+    "bindings": [{ "name": "ALARM", "class_name": "Alarm" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Alarm"] }]
 }

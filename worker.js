@@ -50,6 +50,7 @@ async function schedule(req, env) {
     .bind(`${id}|${subscription.endpoint}`, Number(dueAt),
           JSON.stringify({ id, title, content, url, subscription }))
     .run();
+  await env.ALARM.getByName("main").arm();
   return json({ ok: true });
 }
 
@@ -66,6 +67,7 @@ async function sendDue(env) {
           subject: "mailto:apis@fencinglefty.com",
           publicKey: env.VAPID_PUBLIC_KEY,
           privateKey: env.VAPID_PRIVATE_KEY,
+          urgency: "high",
         },
       });
       delete r.headers["Content-Length"];
@@ -88,5 +90,20 @@ export default {
     if (req.method === "POST" && pathname === "/api/schedule-notification") return schedule(req, env);
     return json({ error: "Not found" }, 404);
   },
-  scheduled: (_event, env, ctx) => ctx.waitUntil(sendDue(env)),
 };
+
+import { DurableObject } from "cloudflare:workers";
+
+export class Alarm extends DurableObject {
+  async arm() {
+    const { t } = await this.env.DB.prepare("SELECT min(due_at) AS t FROM pushes").first();
+    if (t === null) return;
+    // overdue means a retry or backlog, so wait a little
+    await this.ctx.storage.setAlarm(t <= Date.now() ? Date.now() + 10_000 : t);
+  }
+
+  async alarm() {
+    await sendDue(this.env);
+    await this.arm();
+  }
+}

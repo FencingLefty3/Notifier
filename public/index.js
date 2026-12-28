@@ -596,8 +596,10 @@ navigator.serviceWorker.addEventListener('message', async (event) => {
     }
 
     let item = await getLocal(id);
+    let isSyncItem = false;
     if (!item) {
         item = await getSync(id);
+        isSyncItem = true;
     }
 
     if (!item) {
@@ -608,20 +610,26 @@ navigator.serviceWorker.addEventListener('message', async (event) => {
     $("taskInfo").querySelector('span').textContent = item.title
     $("taskInfo").querySelector('p').textContent = item.date || item.dueAt || ""
 
-    $('taskInfo').querySelector('.point-complete-btn').addEventListener('click', async () => {
-        const id = item.id;
- 
-        $('taskInfo').querySelector('.point-complete-btn').classList.add("checked");
-        await new Promise(resolve => setTimeout(resolve, 360));
- 
-        
+    const completeButton = $('taskInfo').querySelector('.point-complete-btn');
+    completeButton.onclick = async () => {
+      completeButton.classList.add("checked");
+      await new Promise(resolve => setTimeout(resolve, 360));
 
-        const result = await completeSync(id);
-        console.log("Completed:", id, result);
- 
+      const result = isSyncItem
+        ? await completeSync(item.id)
+        : await completeLocal(item.id);
+      if (!result) {
+        console.error("Could not complete notification task", item.id);
+        return;
+      }
+
+      if (isSyncItem) {
         await renderSyncs();
-        $("taskInfo").close()
-    })
+      } else {
+        await renderLocals();
+      }
+      $("taskInfo").close();
+    };
 
     $("taskInfo").showModal()
   }
