@@ -11,6 +11,8 @@ Notifications from local tasks, or tasks synced between others.
 - Notifacations:
   - Send on task time/date
   - click on to open item view
+
+  
 ## PWA / DEMO
 
 Try on the site, or install the pwa. (Press the bell button to enable notifacations)
@@ -19,17 +21,13 @@ https://notifier.fencinglefty.workers.dev/
 
 ## FAQ
 
-#### Why do I not have location data?
+#### How do I enable notifacations?
 
-The browser may have location permissions turned off. Windows/macOS/iOS may have your browser's location acess restricted.
-
-#### How to change my location?
-
-The map button in the top left opens the location changer.
+Press the bell button to enable notifacations.
 
 #### How do I install as a app?
 
-Install as a pwa. (Learn More)[https://www.installpwa.com/from/formation.fencinglefty.com]
+Install as a pwa. (Learn More)[https://www.installpwa.com/from/https://formation.fncinglefty.com]
 
 
 ## Run Locally
@@ -37,13 +35,13 @@ Install as a pwa. (Learn More)[https://www.installpwa.com/from/formation.fencing
 Clone the project
 
 ```bash
-  git clone https://github.com/FencingLefty3/Formation
+  git clone https://github.com/FencingLefty3/Notifier
 ```
 
 Go to the project directory
 
 ```bash
-  cd Formation
+  cd Notifier
 ```
 
 Start the server
