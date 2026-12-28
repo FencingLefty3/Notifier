@@ -288,7 +288,7 @@ if (syncListForm) {
     });
 
     syncListForm.addEventListener("submit", async (event) => {
-        event.preventDefault()
+        
         const formData = new FormData(syncListForm);
         const title = formData.get("title");
         const action = $('listActionInput').value;
@@ -362,6 +362,7 @@ async function SyncListHandeler() {
 
     mainContainer.addEventListener("click", async (event) => {
         if (event.target.closest("dialog")) return;
+        if (event.target.closest(".point")) return;
 
         const container = event.target.closest(".syncListSection");
         if (!container) return;
