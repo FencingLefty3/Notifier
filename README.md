@@ -55,8 +55,8 @@ Start the server
 
 
 
-![screenshotWide](https://github.com/FencingLefty3/Notifier/blob/main/assets/Screenshot1.png?raw=true)
+![screenshotWide](https://github.com/FencingLefty3/Notifier/public/assets/Screenshot1.png?raw=true)
 
-![screenshotNarrow](https://github.com/FencingLefty3/Notifier/blob/main/assets/Screenshot2.png?raw=true)
+![screenshotNarrow](https://github.com/FencingLefty3/Notifier/public/assets/Screenshot2.png?raw=true)
 ## Appendix
 
