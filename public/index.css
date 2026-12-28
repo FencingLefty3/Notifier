@@ -247,7 +247,10 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
-
+.content-text:hover {
+  text-decoration: underline;
+  cursor: pointer;
+}
 button:hover {
   background-color: var(--accent-color2);
 }
@@ -271,4 +274,46 @@ button:hover {
 }
 iframe#nl-badge-frame {
     display: none !important;
+}
+
+.alert {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: min(26rem, calc(100vw - 2.5rem));
+  padding: 0.85rem 0.75rem 0.85rem 1rem;
+  color: var(--text-color);
+  background: var(--nav-color);
+  border: 1px solid var(--accent-color2);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.28);
+  animation: completion-alert-in 0.2s ease-out;
+}
+
+.alert-undo,
+.alert-close {
+  color: var(--accent-color3);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.alert-undo {
+  font-weight: 600;
+  padding: 0.35rem 0.25rem;
+}
+
+.alert-close {
+  padding: 0.2rem 0.35rem;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.alert-undo:hover,
+.alert-close:hover {
+  color: var(--text-color);
 }

@@ -62,35 +62,35 @@ export async function deleteLocal(id) {
     await db.local.delete(id);
 }
 
-export const createSyncLists = (title, code) =>
-    db.syncLists.add({ id: crypto.randomUUID(), title, code });
+const now = () => new Date().toISOString();
+const touch = (table, id, changes) =>
+    table.update(id, { ...changes, updatedAt: now() });
 
-export const getSyncLists = () => db.syncLists.toArray();
+export const createSyncLists = (title, code) =>
+    db.syncLists.add({ id: crypto.randomUUID(), title, code, updatedAt: now() });
+
+export const getSyncLists = () => db.syncLists.filter((l) => !l.deletedAt).toArray();
 export const getSyncList = (id) => db.syncLists.get(id);
 
-export const updateSyncLists = (id, title) => db.syncLists.update(id, { title });
+export const updateSyncLists = (id, title) => touch(db.syncLists, id, { title });
 
-export const deleteSyncLists = (id) => db.syncLists.delete(id);
-
-
+export const deleteSyncLists = (id) => touch(db.syncLists, id, { deletedAt: now() });
 
 export const createSyncs = (title, date, listId) =>
-    db.syncItems.add({ id: crypto.randomUUID(), title, date, listId });
+    db.syncItems.add({ id: crypto.randomUUID(), title, date, listId, updatedAt: now() });
 
-export const getSyncs = () => db.syncItems.toArray();
+export const getSyncs = () => db.syncItems.filter((i) => !i.deletedAt).toArray();
 export const getSync = (id) => db.syncItems.get(id);
 
-export const updateSyncs = (id, title, date) =>
-    db.syncItems.update(id, { title, date });
+export const updateSyncs = (id, title, date) => touch(db.syncItems, id, { title, date });
 
-export const deleteSyncs = (id) => db.syncItems.delete(id);
+export const deleteSyncs = (id) => touch(db.syncItems, id, { deletedAt: now() });
 
 export async function completeSync(id) {
-    const local = await db.syncItems.get(id);
-    if (!local || local.completedAt) return null;
+    const item = await db.syncItems.get(id);
+    if (!item || item.completedAt) return null;
 
-    const now = Date.now();
-    await db.syncItems.update(id, { completedAt: now, lastTouchedAt: now });
+    await touch(db.syncItems, id, { completedAt: now() });
 
     return { outcome: "completed", points: 0 };
 }

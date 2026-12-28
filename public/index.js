@@ -277,40 +277,27 @@ if (syncListForm) {
         await deleteSyncLists(editingSyncId);
         editingSyncId = null;
         syncListCreate.close();
-        await renderSyncedLists();
-    })
-    syncListForm.addEventListener("submit", async (event) => {
-        console.log("Form submitted");
+        await refresh();
+    });
+
+    syncListForm.addEventListener("submit", async () => {
         const formData = new FormData(syncListForm);
         const title = formData.get("title");
-        const action = $('listActionInput').value
-        console.log(action)
-        if (action == 0) { 
-            const code = Array.from(crypto.getRandomValues(new Uint8Array(4)),
+        const action = $('listActionInput').value;
+        let join;
+
+        if (editingSyncId) {
+            await updateSyncLists(editingSyncId, title);
+            editingSyncId = null;
+        } else if (action == 0) {
+            const code = Array.from(crypto.getRandomValues(new Uint8Array(10)),
                 (b) => b.toString(16).padStart(2, "0")).join("");
-    
-            if (editingSyncId) {
-                await updateSyncLists(editingSyncId, title, code);
-                editingSyncId = null;
-            } else {
-                await createSyncLists(title, code);
-            }
-        
-            await renderSyncedLists();
+            await createSyncLists(title, code);
         } else {
-            const code = formData.get("code");
-    
-            if (editingSyncId) {
-                await updateSyncLists(editingSyncId, title, code);
-                editingSyncId = null;
-            } else {
-                await createSyncLists(title, code);
-            }
-        
-            await renderSyncedLists();
+            join = formData.get("code").trim();
         }
 
-        
+        await refresh(join);
     });
 }
 
@@ -379,6 +366,19 @@ async function SyncListHandeler() {
             await deleteSyncs(id);
             await renderSyncs();
             return;
+        }
+
+        const code = event.target.closest(".content-text");
+        if (code) {
+            await navigator.clipboard.writeText(code.textContent);
+
+            const html = `<div id="copyalert" class="alert" role="alert" aria-live="polite"><span>Copied Code</span><button type="button" class="alert-close" aria-label="Close">×</button></div>`;
+
+            document.body.insertAdjacentHTML('beforeend', html);
+
+            await wait(4);
+            $('copyalert')?.remove();
+            return
         }
 
         const itemContainer = container.querySelector(".syncItemContainer");
@@ -589,3 +589,4 @@ SyncItemHandeler()
 SyncListHandeler()
 refresh()
 window.addEventListener("online", () => refresh())
+setInterval(() => { if (!document.hidden) refresh(); }, 30_000);

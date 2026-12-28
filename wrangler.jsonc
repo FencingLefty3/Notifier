@@ -1,0 +1,11 @@
+{
+  "name": "notifier",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "notifier", "database_id": "cda3c8bc-6c14-4c8a-85be-b3d506f665d9" }
+  ],
+  "compatibility_flags": ["nodejs_compat"],
+  "triggers": { "crons": ["* * * * *"] }
+}
