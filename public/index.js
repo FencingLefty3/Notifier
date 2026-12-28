@@ -121,13 +121,15 @@ async function renderLocals(searchQuery = currentSearch) {
     locals
         .filter(local => !local.completedAt)
         .filter(local => !searchQuery || local.title.toLowerCase().includes(searchQuery.toLowerCase()))
-        .forEach(local => {
+        .forEach(async local => {
         const dueAt = new Date(local.date).getTime();
         const delay = dueAt - Date.now();
         let color;
         console.log(delay)
         if (delay > 0) {
             color = `var(--text-color2)`
+             const subscription = await enableNotifications(Public_Key)
+            if (!subscription) return
             schedulePushNotification({
                 id: local.id,
                 title: 'Local Tast',
@@ -454,7 +456,7 @@ async function renderSyncs(searchQuery = currentSearch) {
     syncItems
         .filter(item => !item.completedAt)
         .filter(item => !searchQuery || item.title.toLowerCase().includes(searchQuery.toLowerCase()))
-        .forEach(item => {
+        .forEach(async item => {
         const itemContainer = document.getElementById(item.listId);
         if (!itemContainer) return;
 
@@ -463,6 +465,8 @@ async function renderSyncs(searchQuery = currentSearch) {
         let color;
         if (delay > 0) {
             color = `var(--text-color2)`
+             const subscription = await enableNotifications(Public_Key)
+             if (!subscription) return
             schedulePushNotification({
                 id: item.id,
                 title: 'Local Tast',
