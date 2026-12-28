@@ -245,6 +245,12 @@ if (localContainer) {
 function opensyncListCreateDialog() {
     if (syncListCreate && typeof syncListCreate.showModal === "function") {
         syncListCreate.showModal();
+        const actionButton = $('listActionInput');
+        actionButton.value = 0;
+        actionButton.querySelector('img').src = actions[0].icon;
+        actionButton.querySelector('p').textContent = actions[0].label;
+        syncListForm.querySelector('[name="title"]').required = true;
+        syncListForm.querySelector('[name="code"]').required = false;
     }
 }
 const listActionInput = $('listActionInput')
@@ -280,7 +286,8 @@ if (syncListForm) {
         await refresh();
     });
 
-    syncListForm.addEventListener("submit", async () => {
+    syncListForm.addEventListener("submit", async (event) => {
+        event.preventDefault()
         const formData = new FormData(syncListForm);
         const title = formData.get("title");
         const action = $('listActionInput').value;
