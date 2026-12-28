@@ -21,6 +21,10 @@ https://notifier.fencinglefty.workers.dev/
 
 ## FAQ
 
+#### How do I share lists?
+
+Copy the code from the number on the list.
+
 #### How do I enable notifacations?
 
 Press the bell button to enable notifacations.
@@ -41,7 +45,7 @@ Clone the project
 Go to the project directory
 
 ```bash
-  cd Notifier
+  cd Notifier\public
 ```
 
 Start the server
@@ -58,5 +62,6 @@ Start the server
 ![screenshotWide](https://github.com/FencingLefty3/Notifier/public/assets/Screenshot1.png?raw=true)
 
 ![screenshotNarrow](https://github.com/FencingLefty3/Notifier/public/assets/Screenshot2.png?raw=true)
+
 ## Appendix
 
