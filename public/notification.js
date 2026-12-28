@@ -37,6 +37,7 @@ export async function schedulePushNotification({
   title,
   content,
   dueAt,
+  url = '/',
 }) {
   if (
     !("serviceWorker" in navigator) ||
@@ -56,7 +57,7 @@ export async function schedulePushNotification({
   const response = await fetch('/api/schedule-notification', {
     method: 'POST',
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ id, title, content, dueAt, subscription }),
+    body: JSON.stringify({ id, title, content, dueAt, url, subscription }),
   })
   if (!response.ok) {
     throw new Error(`Failed to schedule notification: ${response.status} ${response.statusText}`)

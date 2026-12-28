@@ -44,11 +44,11 @@ async function sync(req, env) {
 }
 
 async function schedule(req, env) {
-  const { id, title, content, dueAt, subscription } = await req.json();
+  const { id, title, content, dueAt, url = "/", subscription } = await req.json();
   if (!id || !dueAt || !subscription) return json({ error: "Missing fields" }, 400);
   await env.DB.prepare("INSERT OR REPLACE INTO pushes VALUES (?1, ?2, ?3)")
     .bind(`${id}|${subscription.endpoint}`, Number(dueAt),
-          JSON.stringify({ title, content, subscription }))
+          JSON.stringify({ id, title, content, url, subscription }))
     .run();
   return json({ ok: true });
 }
@@ -59,9 +59,9 @@ async function sendDue(env) {
   ).bind(Date.now()).all();
 
   for (const row of results) {
-    const { title, content, subscription } = JSON.parse(row.job);
+    const { id, title, content, url = "/", subscription } = JSON.parse(row.job);
     try {
-      const r = generateRequestDetails(subscription, JSON.stringify({ title, content }), {
+      const r = generateRequestDetails(subscription, JSON.stringify({ id, title, content, url }), {
         vapidDetails: {
           subject: "mailto:apis@fencinglefty.com",
           publicKey: env.VAPID_PUBLIC_KEY,

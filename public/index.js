@@ -121,15 +121,14 @@ async function renderLocals(searchQuery = currentSearch) {
     locals
         .filter(local => !local.completedAt)
         .filter(local => !searchQuery || local.title.toLowerCase().includes(searchQuery.toLowerCase()))
-        .forEach(async local => {
+        .forEach( local => {
         const dueAt = new Date(local.date).getTime();
         const delay = dueAt - Date.now();
         let color;
         console.log(delay)
         if (delay > 0) {
             color = `var(--text-color2)`
-             const subscription = await enableNotifications(Public_Key)
-            if (!subscription) return
+
             schedulePushNotification({
                 id: local.id,
                 title: 'Local Tast',
@@ -456,7 +455,7 @@ async function renderSyncs(searchQuery = currentSearch) {
     syncItems
         .filter(item => !item.completedAt)
         .filter(item => !searchQuery || item.title.toLowerCase().includes(searchQuery.toLowerCase()))
-        .forEach(async item => {
+        .forEach( item => {
         const itemContainer = document.getElementById(item.listId);
         if (!itemContainer) return;
 
@@ -465,8 +464,7 @@ async function renderSyncs(searchQuery = currentSearch) {
         let color;
         if (delay > 0) {
             color = `var(--text-color2)`
-             const subscription = await enableNotifications(Public_Key)
-             if (!subscription) return
+
             schedulePushNotification({
                 id: item.id,
                 title: 'Local Tast',
@@ -589,10 +587,37 @@ async function refresh(code) {
     await renderSyncedLists()
 }
 
+navigator.serviceWorker.addEventListener('message', async (event) => {
+  if (event.data?.type === 'notification-click') {
+    const id = event.data.id
+    if (!id) {
+      console.error("Notification click message did not include an item ID", event.data)
+      return
+    }
+
+    let item = await getLocal(id);
+    if (!item) {
+        item = await getSync(id);
+    }
+
+    if (!item) {
+      console.error("Could not find item for notification", id)
+      return
+    }
+
+    $("taskInfo").querySelector('span').textContent = item.title
+    $("taskInfo").querySelector('p').textContent = item.date || item.dueAt || ""
+
+    $("taskInfo").showModal()
+  }
+});
 
 
-
-
+$("taskInfo").addEventListener("click", (event) => {
+  if (event.target === $("taskInfo")) {
+    $("taskInfo").close();
+  }
+})
 
 if (localContainer) renderLocals()
 if ($('main')) renderSyncedLists()

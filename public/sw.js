@@ -1,4 +1,4 @@
-const CACHE_NAME = 'notifier-cache-v4';
+const CACHE_NAME = 'notifier-cache-v6';
 const APP_SHELL = [
   './index.html',
   './index.css',
@@ -33,6 +33,7 @@ self.addEventListener('push', (e) => {
     self.registration.showNotification(data.title || "Notification", {
       body: data.content || "",
       icon: "/assets/brand/notifier.png",
+      data: { id: data.id, url: data.url || '/' }
     })
   )
 })
@@ -83,7 +84,8 @@ self.addEventListener('fetch', function (event) {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const url = new URL(event.notification.data?.url || '/', self.location.origin).href;
+  const { id, url: target = '/' } = event.notification.data || {};
+  const url = new URL(target, self.location.origin).href;
 
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
@@ -92,6 +94,6 @@ self.addEventListener('notificationclick', (event) => {
     if (!open) return self.clients.openWindow(url);
 
     await open.focus();
-    open.postMessage({ type: 'notification-click', url });
+    open.postMessage({ type: 'notification-click', id, url });
   })());
 });
