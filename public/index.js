@@ -608,6 +608,22 @@ navigator.serviceWorker.addEventListener('message', async (event) => {
     $("taskInfo").querySelector('span').textContent = item.title
     $("taskInfo").querySelector('p').textContent = item.date || item.dueAt || ""
 
+    $('taskInfo').querySelector('.point-complete-btn').addEventListener('click', async () => {
+        const id = item.id;
+ 
+        // Let the check land visually before the row disappears.
+        completeButton.classList.add("checked");
+        await new Promise(resolve => setTimeout(resolve, 360));
+ 
+        
+
+        const result = await completeSync(id);
+        console.log("Completed:", id, result);
+ 
+        await renderSyncs();
+        $("taskInfo").close()
+    })
+
     $("taskInfo").showModal()
   }
 });
